@@ -1,0 +1,10 @@
+shared/insightface_models/
+shared/chrom_storage/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+
+*.log
+*.env

@@ -1,0 +1,8 @@
+version: "3.9"
+
+services:
+  sub1:
+    container_name: sub1_server
+    environment:
+      - SERVER_ROLE=sub1
+    command: uvicorn main:app --host 0.0.0.0 --port 8000

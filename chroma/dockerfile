@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN pip install chromadb==1.0.12
+
+CMD ["chroma", "run", "--path", "/data/chroma_storage", "--host", "0.0.0.0", "--port", "8888"]

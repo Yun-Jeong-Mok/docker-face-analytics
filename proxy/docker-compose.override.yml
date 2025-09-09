@@ -1,0 +1,11 @@
+services:
+  proxy:
+    build: ./proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - main
+      - sub1
+      - sub2
+    networks:
+      - backend_net

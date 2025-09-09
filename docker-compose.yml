@@ -1,0 +1,85 @@
+services:
+
+  # AI 모델 서빙 전용 서버
+  ai_server:
+    build: ./ai_server/app
+    container_name: ai_server
+    volumes:
+      - ./shared/insightface_models:/root/.insightface/models
+    networks:
+      - backend_net
+    ports:
+      - "8001:8001"
+
+  chromadb:
+    build: ./chroma
+    container_name: chromadb_server
+    volumes:
+      - ./shared/chroma_storage:/data/chroma_storage
+    ports:
+      - "8888:8888"
+    networks:
+      - backend_net
+
+  main:
+    build:
+      context: ./shared/app
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ROLE=main
+      - CHROMA_SERVER_HOST=chromadb
+      - CHROMA_SERVER_PORT=8888
+      - AI_SERVER_URL=http://ai_server:8001 
+    depends_on:
+      chromadb:
+        condition: service_started
+    networks:
+      - backend_net
+
+  sub1:
+    build:
+      context: ./shared/app
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ROLE=sub1
+      - CHROMA_SERVER_HOST=chromadb
+      - CHROMA_SERVER_PORT=8888
+      - AI_SERVER_URL=http://ai_server:8001
+    depends_on:
+      chromadb:
+        condition: service_started
+    networks:
+      - backend_net
+
+  sub2:
+    build:
+      context: ./shared/app
+      dockerfile: Dockerfile
+    environment:
+      - SERVER_ROLE=sub2
+      - CHROMA_SERVER_HOST=chromadb
+      - CHROMA_SERVER_PORT=8888
+      - AI_SERVER_URL=http://ai_server:8001
+    depends_on:
+      chromadb:
+        condition: service_started
+    networks:
+      - backend_net
+
+  proxy:
+    build: ./proxy
+    ports:
+      - "8080:80"
+    depends_on:
+      - main
+      - sub1
+      - sub2
+    networks:
+      - backend_net
+
+networks:
+  backend_net:
+    driver: bridge
+
+volumes:
+  insightface_models:
